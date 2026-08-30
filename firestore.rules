@@ -74,5 +74,17 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false; // Only Cloud Functions can write
     }
+
+    // Inventory collection
+    match /inventory/{itemId} {
+      // All authenticated users can read inventory
+      allow read: if isAuthenticated();
+      // Authenticated users can create inventory items
+      allow create: if isAuthenticated();
+      // Users can update inventory if authenticated
+      allow update: if isAuthenticated();
+      // Only admins can delete inventory items
+      allow delete: if isAdmin();
+    }
   }
 }
