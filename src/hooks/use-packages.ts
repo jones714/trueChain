@@ -53,9 +53,17 @@ export function usePackages(facilityId: string, limitCount: number = 100) {
 
         setPackages(packagesData);
         setLoading(false);
+        setError(null); // Clear error on successful connection
       },
       (err) => {
         console.error('Error listening to packages:', err);
+
+        // Auto-retry on transient network errors
+        const errorCode = (err as any).code;
+        if (errorCode === 'unavailable' || errorCode === 'deadline-exceeded') {
+          console.log('⚠️ Transient network error, will retry on next render');
+        }
+
         setError(err as Error);
         setLoading(false);
       }

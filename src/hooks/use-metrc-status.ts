@@ -61,9 +61,16 @@ export function useMetrcSyncStatus(facilityId: string) {
 
         setSyncStatuses(statuses);
         setLoading(false);
+        setError(null);
       },
       (err) => {
         console.error('Error fetching sync status:', err);
+
+        const errorCode = (err as any).code;
+        if (errorCode === 'unavailable' || errorCode === 'deadline-exceeded') {
+          console.log('⚠️ Transient network error on sync status listener');
+        }
+
         setError(err as Error);
         setLoading(false);
       }
@@ -110,9 +117,16 @@ export function useMetrcSyncLogs(limitCount: number = 10) {
 
         setSyncLogs(logs);
         setLoading(false);
+        setError(null);
       },
       (err) => {
         console.error('Error fetching sync logs:', err);
+
+        const errorCode = (err as any).code;
+        if (errorCode === 'unavailable' || errorCode === 'deadline-exceeded') {
+          console.log('⚠️ Transient network error on sync logs listener');
+        }
+
         setError(err as Error);
         setLoading(false);
       }
